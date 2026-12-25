@@ -22,3 +22,13 @@ __pycache__/
 client_secret*.json
 token.json
 !jobpilot/settings.yml
+
+client_secret*.json
+token*.json
+.env
+.jobpilot/
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
