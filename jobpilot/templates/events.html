@@ -1,0 +1,4 @@
+{% extends 'base.html' %}
+{% block subtitle %}The latest 300 checks, decisions and alerts on this device.{% endblock %}
+{% block content %}<section class="card pad">{% for row in rows %}
+<div class="log"><strong>{{row.kind|replace('_',' ')|capitalize}}</strong><span>{% if row.job_id %}<a href="/jobs/{{row.job_id}}">#{{row.job_id}}</a> · {% endif %}{{row.message}}</span><small>{{(row.created|moment).strftime('%b %d · %H:%M:%S')}}</small></div>{% else %}<p>No activity yet.</p>{% endfor %}</section>{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block subtitle %}Find the question on your form, check the suggested answer and copy it when ready.{% endblock %}
+{% block actions %}
+<a class="button secondary" href="/profile">{{icon('FileUser',16)}}Profile</a>
+<a class="button secondary" href="/settings">{{icon('Settings',16)}}Settings</a>
+{% endblock %}
+{% block content %}
+<div class="field-guide" data-guide>
+  <div class="guide-tabs" role="group" aria-label="Application forms">
+    {% for slug,name in forms.items() %}
+    <a href="/field-guide?form={{slug|urlencode}}" {% if slug==selected %}aria-current="page"{% endif %}>{{name}}</a>
+    {% endfor %}
+  </div>
+  <div class="guide-tools">
+    <label>{{icon('Search',17)}}<input type="search" data-guide-search autocomplete="off" placeholder="Search form fields" aria-label="Search form fields"></label>
+    <select data-guide-filter aria-label="Show fields">
+      <option value="all">All fields</option>
+      <option value="editable">Editable answers</option>
+      <option value="review">Review or fill manually</option>
+    </select>
+    <small data-guide-count aria-live="polite"></small>
+  </div>
+  <form method="post" action="/field-guide" autocomplete="off">
+    <input type="hidden" name="csrf" value="{{csrf}}">
+    <input type="hidden" name="field_revision" value="{{field_revision}}">
+    <input type="hidden" name="form" value="{{selected}}">
+    {% set guide = namespace(editable=false) %}
+    {% for group in groups %}
+    {% set section_index=loop.index %}
+    <section class="card guide-section" data-guide-section>
+      <h2>{{group.title}}</h2>
+      {% for row in group.rows %}
+      {% set id='guide-' ~ section_index ~ '-' ~ loop.index %}
+      <div class="guide-row" data-guide-row data-key="{{row.key}}" {% if row.review or row.manual %}data-review{% endif %}>
+        <div class="guide-question">
+          <strong id="{{id}}-label">{{row.label}}</strong>
+          {% if row.manual %}<span class="badge">{{icon('Hand',13)}}Fill manually</span>
+          {% elif row.review %}<span class="badge review">{{icon('Eye',13)}}Review first</span>{% endif %}
+        </div>
+        <div class="guide-answer">
+          {% if row.editable and not row.manual %}
+          {% set guide.editable=true %}
+          <textarea name="{{row.key}}" data-guide-value rows="{{2 if row.value|length>64 else 1}}" placeholder="Add an answer"
+                    maxlength="{{100 if row.key == 'reason_for_change' else 250}}"
+                    aria-labelledby="{{id}}-label" {% if row.hint %}aria-describedby="{{id}}-hint"{% endif %}>{{row.value}}</textarea>
+          {% elif row.value %}
+          <div data-guide-value>{{row.value}}</div>
+          {% elif not row.hint %}
+          <small>{{'Complete this on the employer’s form.' if row.manual else 'No saved answer yet.'}}</small>
+          {% endif %}
+          {% if row.hint %}<small id="{{id}}-hint">{{row.hint}}</small>{% endif %}
+        </div>
+        {% if row.value or (row.editable and not row.manual) %}
+        <button type="button" class="secondary" data-guide-copy aria-label="Copy {{row.label}}" {% if not row.value %}hidden{% endif %}>
+          {{icon('Copy',15)}}<span>Copy</span>
+        </button>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </section>
+    {% endfor %}
+    <div class="card empty" data-guide-empty hidden>No matching fields. Try another search or select all fields.</div>
+    {% if guide.editable %}
+    <div class="guide-save">
+      <small data-guide-note>Edit the boxes here. For other answers, see <a href="/profile">Profile</a> or <a href="/settings">Settings</a>.</small>
+      <button type="submit">{{icon('Save',16)}}Save changes</button>
+    </div>
+    {% endif %}
+  </form>
+  <div class="guide-message" role="status" data-guide-message></div>
+</div>
+{% endblock %}

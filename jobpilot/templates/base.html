@@ -1,0 +1,45 @@
+{% from "macros.html" import icon,mark,badge,jobtable,field,action %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} · Jobpilot</title>
+<link rel="icon" href="/static/plane.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app.css"><script defer src="/static/app.js"></script>
+</head>
+<body data-page="{{page}}" data-revision="{{revision}}">
+<aside id="sidebar">
+<a class="brand" href="/"><img src="/static/plane.svg" width="35" alt="">Jobpilot</a>
+<nav>
+{% for key,href,symbol,text in [('dashboard','/','LayoutDashboard','Dashboard'),('taps','/taps','MousePointerClick','Your taps'),('applications','/applications','BriefcaseBusiness','Applications'),('duplicates','/duplicates','ShieldCheck','Duplicate guard'),('events','/events','Activity','Activity log'),('profile','/profile','FileUser','Résumé & profile'),('guide','/field-guide','FileCheck2','Application guide'),('settings','/settings','Settings','Settings')] %}
+{% if key in ('dashboard','profile') %}<h6>{{'Workspace' if key=='dashboard' else 'Preferences'}}</h6>{% endif %}
+<a href="{{href}}" class="{{'active' if page==key}}" {% if page==key %}aria-current="page"{%endif%}>{{icon(symbol,19)}}{{text}}{% if key=='taps' and tap_count %}<b>{{tap_count}}</b>{% endif %}</a>
+{% endfor %}
+</nav>
+<div class="bottom">
+<div class="runstate">
+<div><i class="light {{'paused' if paused}}"></i>{{'Paused' if paused else 'Running'}}</div>
+<small>Last check <span>{{(last|ago)|lower}}</span></small>
+<form action="/toggle" method="post"><input type="hidden" name="csrf" value="{{csrf}}"><button>{{icon('Play' if paused else 'Pause',14)}}{{'Resume' if paused else 'Pause'}} monitoring</button></form>
+</div>
+<a class="person" href="/profile">{% set name=profile.data.name if profile else 'Your profile' %}<b>{{name.split()[0][:1]}}{{name.split()[-1][:1] if name.split()|length>1}}</b><span><strong>{{name}}</strong><small>Local workspace</small></span>{{icon('ChevronRight',16)}}</a>
+</div>
+</aside>
+<div class="overlay" data-menu></div>
+<main><div class="mobile"><button class="plain" data-menu aria-label="Toggle navigation">{{icon('Menu',24)}}</button><a href="/">Jobpilot</a></div>
+<header><div><div class="heading"><h1>{{ title }}</h1><span class="workspace-badge">{{icon('Database',13)}}Live mode</span></div>
+<p>{% block subtitle %}{{today.strftime('%A, %B %-d, %Y')}}{% endblock %}</p></div>
+<div class="actions">{% block actions %}{% endblock %}</div></header>
+{% for kind,text in get_flashed_messages(with_categories=true) %}<div role="status" class="notice {{kind}}">{{icon('CircleAlert' if kind=='error' else 'CircleCheck')}}{{text}}<button class="plain" data-dismiss aria-label="Dismiss">{{icon('X',16)}}</button></div>{% endfor %}
+{% if page!='profile' and (draft or not profile) %}<a class="notice warning" href="/profile">{{icon('FileUser')}}{{'Review your extracted profile to resume processing.' if draft else 'Upload a résumé to start matching jobs.'}}{{icon('ArrowRight')}}</a>{% endif %}
+{% block content %}{% endblock %}
+</div></main>
+<dialog id="upload"><form method="post" action="/profile/upload" enctype="multipart/form-data">
+<div class="split"><h2>Upload résumé</h2><button type="button" data-close class="plain" aria-label="Close">{{icon('X')}}</button></div>
+<p>Jobpilot reads your résumé on this Mac. Review the extracted profile before using it for matches.</p>
+<input type="hidden" name="csrf" value="{{csrf}}">
+<label class="drop">{{icon('CloudUpload',34)}}<strong>Choose a file or drop it here</strong><small>PDF, DOCX or TXT · Up to 5 MiB</small><input type="file" aria-label="Choose résumé" required name="resume" accept=".pdf,.docx,.txt"></label>
+<div class="actions end"><button class="secondary" type="button" data-close>Cancel</button><button>Extract profile {{icon('ArrowRight',16)}}</button></div>
+</form></dialog>
+{% block dialogs %}{% endblock %}
+</body></html>

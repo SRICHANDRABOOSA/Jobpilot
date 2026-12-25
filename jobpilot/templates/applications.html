@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block subtitle %}All discoveries, decisions and submission records.{% endblock %}
+{% block actions %}<a class="button secondary" href="/applications.csv">{{icon('Download',16)}}Export CSV</a><button data-modal="add">{{icon('Plus',16)}}Add job</button>{% endblock %}
+{% block content %}
+<section class="card results"><form class="filters" method="get">
+<input aria-label="Search jobs" name="q" value="{{query}}" placeholder="Search role, company, city or source">
+<select name="status" aria-label="Filter status"><option value="">All statuses</option>{% for k,v in labels.items() %}<option value="{{k}}" {{'selected' if k==status}}>{{v}} ({{ counts.get(k,0) }})</option>{% endfor %}</select>
+<button class="secondary">{{icon('ListFilter',16)}}Filter</button>{% if status or query %}<a href="/applications">Clear</a>{%endif%}</form>
+{{jobtable(rows,labels)}}
+<div class="actions pad"><span>{{total}} jobs</span>{% if current>1 %}<a href="{{url_for('applications',q=query,status=status,page=current-1)}}">Previous</a>{% endif %}{% if total>current*25 %}<a href="{{url_for('applications',q=query,status=status,page=current+1)}}">Next</a>{% endif %}</div></section>
+{% endblock %}
+{% block dialogs %}
+<dialog id="add"><form method="post" action="/jobs">
+<div class="split"><h2>Add a job</h2><button type="button" data-close class="plain" aria-label="Close">{{icon('X')}}</button></div>
+<p>Paste the details of a job you found. Manual entries stay under your control.</p>
+<input name="csrf" type="hidden" value="{{csrf}}">
+{{field("url","Job URL","","url","https://…",true)}}
+{{field("title","Role",required=true)}}
+<div class="grid">{{field("company","Company",required=true)}}{{field("location","Location")}}</div>
+<label>Job description<textarea name="description" rows="5" required></textarea></label>
+<button>Add and check for duplicates</button></form></dialog>
+{% endblock %}

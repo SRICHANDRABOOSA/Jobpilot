@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block subtitle %}Manage your preferences, saved answers and public job feeds.{% endblock %}
+{% block actions %}<a class="button secondary" href="#feeds">{{icon('Building2',16)}}Company feeds · {{configured_feeds}}</a>{% endblock %}
+{% block content %}
+<form method="post" action="/settings"><input type="hidden" name="csrf" value="{{csrf}}">
+<section class="card pad"><h2>Job preferences</h2><p>Separate roles and locations with commas. Leave a filter empty to accept any value.</p>
+<div class="grid">
+{{field('roles','Target roles',settings.roles|join(', '),placeholder='Backend Engineer, Python Developer')}}
+{{field('cities','Target cities',settings.cities|join(', '),placeholder='Bengaluru, Remote')}}
+{% for key in ['min_years','max_years','min_salary','max_salary'] %}{{field(key,key|replace('_',' ')|capitalize,settings[key],'number')}}{% endfor %}</div>
+<small>Use consistent annual units. A salary filter holds postings with unknown pay for manual review.</small>
+</section>
+<section class="card pad"><div class="split"><h2>Saved answers</h2><a class="more" href="/field-guide">Application guide {{icon('ArrowRight',16)}}</a></div><p>These answers are stored privately in this workspace. Keep passwords and verification codes out of this form.</p>
+<div class="grid">{% for k,v in answer_labels.items() %}{{field(k,v,answers.get(k,''))}}{% endfor %}</div>
+<label>Additional questions<textarea name="other" rows="4" placeholder="Question = answer, one per line">{% for k,v in answers.items() if k not in answer_labels %}{{k}} = {{v}}
+{% endfor %}</textarea></label><button>{{icon('Save',16)}}Save settings</button></section></form>
+<section class="card pad" id="feeds"><h2>Company feeds</h2>
+<p>Jobpilot checks public boards every ten minutes. Your target roles filter new postings. Removing a board stops future checks and keeps past applications.</p>
+{% for b in settings.companies %}
+<div class="log"><strong>{{b.company}}</strong><span>{{b.source|source}} · {{b.board or b.url}}</span>
+<form method="post" action="/settings/companies">
+<input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="action" value="remove">
+<input type="hidden" name="index" value="{{loop.index0}}"><input type="hidden" name="company" value="{{b.company}}">
+<input type="hidden" name="board" value="{{b.board or b.url}}"><button class="secondary">Remove</button>
+</form></div>
+{% endfor %}
+<form method="post" action="/settings/companies">
+<input type="hidden" name="csrf" value="{{csrf}}">
+<div class="grid">{{field("company","Company",required=true)}}
+<label>Source<select name="source"><option value="greenhouse">Greenhouse</option><option value="lever">Lever</option><option value="workday">Workday</option><option value="company">Company career page</option></select></label>
+{{field("board","Board identifier or public HTTPS URL",required=true)}}
+<label>Region<select name="region"><option value="global">Default</option><option value="eu">EU (Lever only)</option></select></label>
+</div><p>Use a board identifier for Greenhouse or Lever, or an approved public URL for Workday or a company career page.</p>
+<button>{{icon('Plus',16)}}Add feed</button>
+</form></section>
+<section class="card pad"><h2>Integrations</h2>
+<p>Only enable approved services in settings.yml. Restart the app after changing connections.</p>
+<dl><dt>Company feeds</dt><dd>{{configured_feeds}} configured</dd>
+{% for key,label in [('gmail','Gmail alerts'),('notifications','Mac notifications'),('openai','OpenAI'),('ntfy','ntfy alerts'),('forms','Company forms')] %}<dt>{{label}}</dt><dd>{{'Enabled' if settings[key].enabled else 'Off'}}</dd>{% endfor %}</dl>
+</section>
+{% endblock %}

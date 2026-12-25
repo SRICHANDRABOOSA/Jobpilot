@@ -1,0 +1,22 @@
+# Copy created automatically in the directory you start Jobpilot from.
+mode: live
+roles: []
+cities: []
+min_salary: null
+max_salary: null
+min_years: null
+max_years: null
+companies: []
+company_aliases: {}
+gmail:
+  enabled: false
+notifications:
+  enabled: false
+openai:
+  enabled: false
+ntfy:
+  enabled: false
+forms:
+  enabled: false
+  auto_submit: false
+  sites: []

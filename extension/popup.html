@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Jobpilot</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <header><strong>Jobpilot</strong><a id="open" href="http://127.0.0.1:8765/" target="_blank" rel="noopener">Open dashboard ↗</a></header>
+  <details id="connect">
+    <summary>Connect this browser session</summary>
+    <form id="pair">
+      <label>Token from <code>jobpilot extension-token</code>
+        <input type="password" name="token" autocomplete="off" required minlength="24">
+      </label>
+      <button>Use token</button>
+      <button id="forget" type="button">Disconnect</button>
+    </form>
+  </details>
+  <p id="host"></p>
+  <form id="capture">
+    <label>Job title<input name="title" maxlength="240" required></label>
+    <div class="row">
+      <label>Company<input name="company" maxlength="200" required></label>
+      <label>Location<input name="location" maxlength="240"></label>
+    </div>
+    <label>Job description<textarea name="description" rows="4" maxlength="80000" required placeholder="Paste the job details here"></textarea></label>
+    <button class="primary">Save posting and current URL</button>
+  </form>
+  <div id="company">
+    <form id="fill" class="row">
+      <label>Job ID<input name="id" type="number" step="1" min="1" required></label>
+      <button>Fill mapped form</button>
+    </form>
+    <small>Only fill on a site that permits it. The page can receive these details immediately.</small>
+  </div>
+  <p id="status" role="status">You review and submit on the site.</p>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block subtitle %}Review extracted details and manage the résumé used for matching.{% endblock %}
+{% block actions %}<button data-modal="upload">{{icon('Upload',16)}}Upload résumé</button>{% endblock %}
+{% block content %}
+{% if draft %}
+<section class="card pad">
+<h2>Review extracted profile</h2><p>{{draft.filename}} · Processing waits for your review. Correct any missing or inaccurate details.</p>
+<form method="post" action="/profile/review">
+<input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="id" value="{{draft.id}}">
+{% set p=draft.data %}
+<div class="grid">{{field('name','Full name',p.name,required=true)}}{{field('email','Email',p.email,'email',required=true)}}{{field('phone','Phone',p.phone)}}{{field('location','Location',p.location)}}{{field('years','Years of experience ('+p.get('years_basis','unknown')+')',p.years,'number')}}{{field('skills','Skills, comma-separated',p.skills|join(', '),required=true)}}</div>
+{% for k in ['links','experience','education'] %}<label>{{k|capitalize}} · one entry per line<textarea name="{{k}}" rows="{{4 if k=='experience' else 2}}">{{p[k]|join('\n')}}</textarea></label>{% endfor %}
+<details><summary>View extracted text</summary><p class="pre">{{p.text}}</p></details>
+<p>Edits update matching and forms. Tailored files use the original wording. Upload a corrected résumé to change that text.</p>
+<div class="actions"><button>Confirm profile</button><button class="secondary" name="action" value="discard" formnovalidate>Discard draft</button></div>
+</form></section>
+{% endif %}
+{% if profile %}
+{% set p=profile.data %}
+<section class="card pad"><div class="split"><h2>Active profile</h2><a class="more" href="/master/{{profile.id}}">{{icon('Download',15)}}Original résumé</a></div>
+<p>{{profile.filename}} · Version {{profile.id}}</p>
+<dl>{% for k in ['name','email','phone','location','years'] %}<dt>{{'Years of experience' if k=='years' else k|capitalize}}</dt><dd>{{p[k] if p[k] or p[k]==0 else '—'}}</dd>{% endfor %}</dl>
+<h3>Skills</h3>{% for s in p.skills %}<span class="tag">{{s}}</span>{%endfor%}
+{% if p.experience %}
+<div id="experience">
+  <h3>Experience</h3>
+  {% for entry in p.experience|experience_sections %}
+    {% if loop.changed(entry.company) and entry.company %}
+    <div class="employer">{{icon('Building2',18)}}<strong>{{entry.company}}</strong></div>
+    {% endif %}
+    <article id="experience-{{loop.index}}" class="position" data-experience-entry>
+      {% if entry.role %}
+      <div class="split">
+        <h4>{{entry.role}}</h4>
+        {% if entry.promotion %}<span class="badge applied">{{icon('ArrowUpRight',14)}}Promoted in {{entry.promotion}}</span>{% endif %}
+      </div>
+      <div class="position-dates">{{icon('CalendarDays',15)}}{{entry.dates}}</div>
+      {% endif %}
+      {% for block in entry.blocks %}
+        <p class="{{'achievement' if block.bullet}}">{{block.text}}</p>
+      {% endfor %}
+    </article>
+  {% endfor %}
+</div>
+{% endif %}
+{% for k in ['education','links'] if p[k] %}<h3>{{k|capitalize}}</h3><p class="pre">{{p[k]|join('\n')}}</p>{% endfor %}</section>
+{% elif not draft %}<section class="card empty">{{icon('FileUp',36)}}<h2>Start with your résumé</h2><p>Extract contact information, skills, education and experience.</p><button data-modal="upload">Choose a file</button></section>{% endif %}
+{% endblock %}

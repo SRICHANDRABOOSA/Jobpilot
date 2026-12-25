@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block subtitle %}Review matches, resolve duplicates and handle site verification.{% endblock %}
+{% block content %}
+{% for row in rows %}
+<section class="card pad review-row">
+<div class="split"><a class="job" href="/jobs/{{row.id}}">{{mark(row.company)}}<span><strong>{{row.title}}</strong><small>{{row.company}} · {{row.location}} · {{row.source|source}}</small></span></a>{{badge(row.status,labels)}}</div>
+<p>{{row.reason}}</p>
+<div class="actions"><a class="button" href="/jobs/{{row.id}}">Review {{icon('ArrowRight',16)}}</a>
+{% if row.status!='possible_duplicate' %}{{action(csrf,row.id,'skip','Skip',true)}}{% endif %}
+{% if row.resume %}<a class="more" href="/jobs/{{row.id}}#resume">{{icon('Eye',15)}}View tailored résumé</a>{% endif %}</div>
+</section>
+{% else %}<div class="card empty">{{icon('Inbox',35)}}<h2>You’re all caught up</h2><p>Jobs that need your input will appear here.</p></div>{% endfor %}
+{% endblock %}

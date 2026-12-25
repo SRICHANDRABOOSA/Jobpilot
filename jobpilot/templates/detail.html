@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block subtitle %}{{job.company}} · {{job.location or 'Location unknown'}} · {{job.source|source}}{% endblock %}
+{% block actions %}<a href="/field-guide?form={{guide_form}}" class="button secondary">{{icon("FileCheck2",16)}}Application guide</a><a href="/applications" class="button secondary">{{icon("ArrowLeft",16)}}Applications</a>{% endblock %}
+{% block content %}
+<section class="card pad"><div class="split"><h2 class="job">{{mark(job.company)}}{{job.company}}</h2>{{badge(job.status,labels)}}</div>
+<p>{{job.reason}}</p>
+{% if job.status=='possible_duplicate' %}
+<div class="notice warning">Compare with <a href="/jobs/{{previous.id}}">#{{previous.id}} · {{previous.title}} · {{previous.company}} · {{previous.location}}</a> before deciding.</div>
+<div class="actions">{{action(csrf,job.id,'merge','Confirm duplicate')}}{{action(csrf,job.id,'distinct','Keep separate',true)}}</div>
+{% else %}
+<div class="actions">
+<a class="button" href="{{job.url}}" target="_blank" rel="noopener noreferrer">Open job {{icon('ExternalLink',16)}}</a>
+{% if job.status in taps %}
+{% if job.status=='error' %}{{action(csrf,job.id,"retry","Retry processing")}}
+{% else %}
+{{action(csrf,job.id,"confirm","I already submitted",true)}}
+{% endif %}
+{{action(csrf,job.id,"skip","Skip",true)}}
+{% endif %}
+{% if document %}<a class="button secondary" href="#resume">{{icon('Eye',16)}}View tailored résumé</a>{% endif %}
+{% if job.resume %}<a class="more" href="#answers">Prepared answers {{icon('ChevronDown',15)}}</a>{% endif %}
+</div>
+{% if job.status in taps %}<small>{{"Confirm only after you have submitted on the site. This button records your decision locally."}}</small>{% endif %}
+{% endif %}
+</section>
+{% if job.resume %}
+<section id="resume" class="card resume-card" aria-labelledby="resume-title">
+  <div class="split">
+    <div><h2 id="resume-title">Tailored résumé</h2><small>{{job.company}} · Profile version {{job.profile_id}}</small></div>
+    {% if document %}<a class="button secondary" href="/resume/{{job.id}}">{{icon('Download',16)}}Download DOCX</a>{% endif %}
+  </div>
+  {% if document %}
+  <div class="resume-desk" tabindex="0" role="region" aria-label="Tailored résumé preview">
+    <article data-resume-preview>
+      {% for style, runs in document %}
+      <p class="doc-{{style}}">{% for text,bold in runs %}{% if bold %}<strong>{{text}}</strong>{% else %}{{text}}{% endif %}{% endfor %}</p>
+      {% endfor %}
+    </article>
+  </div>
+  {% else %}
+  <p class="notice warning">Preview unavailable. The saved résumé is missing or unreadable. Restore the original tailored file from your backup.</p>
+  {% endif %}
+</section>
+{% endif %}
+<section class="card pad"><h2>Match details</h2><p>{{match.reason or 'No match decision yet.'}}</p>
+{% for item in match.matched_skills %}<span class="tag">{{item}}</span>{% endfor %}{% for item in match.missing_skills %}<span class="tag missing">Missing {{item}}</span>{% endfor %}
+<h3>Job description</h3><p class="pre">{{job.description or 'No description was included with this alert.'}}</p>
+{% if not job.description and job.status=='review' and job.source in ('linkedin','naukri') %}<form method="post" action="/jobs/{{job.id}}/description">
+<input type="hidden" name="csrf" value="{{csrf}}"><label>Add the full posting to check your match<textarea name="description" rows="6" required></textarea></label><button>Check match</button></form>{%endif%}</section>
+{% if job.resume %}
+<section id="answers" class="card pad"><h2>Prepared answers</h2><p>Profile version {{job.profile_id}} · <a href="/master/{{job.profile_id}}">Download original</a></p>
+<dl>{% for k,v in answers.items() if v %}<dt>{{k|replace('_',' ')|capitalize}}</dt><dd>{{v}}</dd>{% endfor %}</dl></section>{% endif %}
+<section class="card pad"><h2>Source history</h2>
+{% for v in versions %}<div class="log"><span>{{v.source|source}}</span><span>{{v.reason}}</span><small>{{v.seen|ago}}</small></div>{% endfor %}
+</section>{% endblock %}

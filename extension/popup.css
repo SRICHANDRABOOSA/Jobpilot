@@ -1,0 +1,18 @@
+:root {color: #193537; background: #fff; font: 14px/1.4 system-ui, sans-serif}
+body {margin: 16px; width: 338px}
+header, .row {display: flex; gap: 12px; align-items: end; justify-content: space-between}
+header {align-items: center}
+strong {font-size: 20px; letter-spacing: -.7px}
+a {color: #0a685e; text-decoration: none}
+details {padding: 10px 0; border-bottom: 1px solid #dce8e7}
+summary {cursor: pointer; font-size: 13px}
+label {display: block; margin-top: 10px; font-size: 13px; font-weight: 550}
+input, textarea, button {box-sizing: border-box; border: 1px solid #bfcecd; padding: 9px; border-radius: 7px; font: inherit; color: inherit}
+input, textarea {width: 100%; margin-top: 4px; font-weight: 400}
+button {background: #eff7f6; margin-top: 10px; cursor: pointer; white-space: nowrap; font-weight: 600}
+button:hover {filter: brightness(.95)}
+button:disabled {opacity: .5}
+.primary {background: #0a685e; color: white; width: 100%; border-color: transparent}
+#host {font-weight: 600; overflow-wrap: anywhere}
+#status {background: #eff7f6; padding: 10px; border-radius: 7px; margin-bottom: 0}
+small {display: block; color: #486464; margin-top: 8px}

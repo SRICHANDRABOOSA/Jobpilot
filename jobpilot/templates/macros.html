@@ -1,0 +1,33 @@
+{% macro icon(name, size=18) -%}
+<svg aria-hidden="true" class="icon" width="{{size}}" height="{{size}}"><use href="/static/icons.svg#{{name}}"></use></svg>
+{%- endmacro %}
+
+{% macro mark(company) -%}
+<span class="mark mark-{{company|lower|replace(' ', '-') if company in ('Linear','Razorpay','Swiggy','Vercel','Stripe','Notion') else ['indigo','mint','pink','gold'][company|length % 4]}}">
+{% if company == 'Linear' %}<svg width="23" height="23" viewBox="0 0 24 24" fill="white"><path d="M1 10A11 11 0 0 1 3 6L18 21A11 11 0 0 1 14 23ZM1 13L11 23A11 11 0 0 1 1 13ZM4 4A11 11 0 0 1 20 20Z"/></svg>
+{% elif company=='Razorpay' %}<svg width="22" height="24" viewBox="0 0 22 24"><path fill="#a3d7ff" d="M5 9L20 1L10 22H4L10 10L3 14Z"/><path fill="white" d="M12 11L20 7L13 22H7Z"/></svg>
+{% elif company=='Swiggy' %}<svg width="23" height="26" viewBox="0 0 24 27"><path fill="white" d="M12 26C8 22 3 16 3 10C3 -2 21 -2 21 10H13V6H10V13H21C19 19 13 24 12 26Z"/><path stroke="#ff7018" stroke-width="2" d="M4 15H13V18"/></svg>
+{% elif company=='Vercel' %}▲{% elif company=='Notion' %}<b>N</b>{% elif company=='Stripe' %}s{% else %}{{company[:1]|upper}}{% endif %}</span>
+{%- endmacro %}
+
+{% macro badge(status, labels) -%}
+<span class="badge {{status}}"><i></i>{{labels[status]}}</span>
+{%- endmacro %}
+
+{% macro jobtable(rows, labels) %}
+<div class="table-wrap"><table><thead><tr><th>Role & company</th><th>Source</th><th>Skill match</th><th>Status</th><th>Found</th><th></th></tr></thead>
+<tbody>
+{% for row in rows %}
+<tr data-link="/jobs/{{row.id}}"><td><a class="job" href="/jobs/{{row.id}}">{{mark(row.company)}}<span><strong>{{row.title}}</strong><small>{{row.company}} <span class="dot">·</span> {{row.location or 'Location unknown'}}</small></span></a></td>
+<td>{{row.source|source}}</td><td>{% if row.score is not none %}<span class="score {{'low' if row.score < 100}}">{{row.score}}%</span>{% else %}—{% endif %}</td>
+<td>{{badge(row.status,labels)}}</td><td class="muted">{{row.found|ago}}</td><td>{% if row.resume %}<a class="resume-link" href="/jobs/{{row.id}}#resume" title="View tailored résumé" aria-label="View tailored résumé for {{row.title}} at {{row.company}}">{{icon('FileText',17)}}</a>{% endif %}{{icon('ChevronRight',16)}}</td></tr>
+{% else %}<tr><td colspan="6" class="empty">No matching jobs yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endmacro %}
+
+{% macro field(key, label, val='', type='text', placeholder='', required=false) %}
+<label>{{label}}<input type="{{type}}" name="{{key}}" value="{{val if val is not none else ''}}" placeholder="{{placeholder}}" {% if required %}required{% endif %} {% if type=='number' %}min="0" step="any"{%endif%}></label>
+{% endmacro %}
+
+{% macro action(csrf,key,verb,caption,secondary=false) %}
+<form method="post" action="/jobs/{{key}}/{{verb}}"><input type="hidden" name="csrf" value="{{csrf}}"><button class="{{'secondary' if secondary}}" type="submit">{{caption}}</button></form>
+{% endmacro %}

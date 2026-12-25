@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block subtitle %}Check similar roles and see which repeat postings were blocked.{% endblock %}
+{% block content %}
+<section class="card pad"><h2>Possible duplicates</h2>
+{% for row in holds %}<a class="tap" href="/jobs/{{row.id}}">{{mark(row.company)}}<span><strong>{{row.title}} · {{row.company}}</strong><small>{{row.reason}}</small></span>{{icon('ChevronRight')}}</a>
+{% else %}<p>Nothing to compare. Ambiguous matches are held here before processing.</p>{% endfor %}</section>
+<section class="card results"><div class="split"><h2>Blocked discoveries</h2><small>Latest 250</small></div>
+<div class="table-wrap"><table><thead><tr><th>Original job</th><th>Source</th><th>Matched by</th><th>Seen</th></tr></thead>
+<tbody>{% for row in logs %}<tr data-link="/jobs/{{row.job_id}}"><td><a class="job" href="/jobs/{{row.job_id}}">{{mark(row.company)}}<span><strong>{{row.title}}</strong><small>{{row.company}}</small></span></a></td><td>{{row.source|source}}</td><td>{{row.reason}}</td><td>{{row.seen|ago}}</td></tr>{% else %}<tr><td colspan="4">No duplicates recorded.</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}

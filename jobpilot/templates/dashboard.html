@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block actions %}
+<button data-modal="upload" class="secondary">{{icon('Upload',16)}}Upload résumé</button>
+<form action="/check" method="post"><input type="hidden" name="csrf" value="{{csrf}}"><button {% if paused %}disabled title="Resume monitoring first"{%endif%}>{{icon('RefreshCw',16)}}Run check</button></form>
+{% endblock %}
+{% block content %}
+<div class="notice">{{icon('ShieldCheck')}}<span>{{'Automatic submission enabled for approved forms.' if auto_submit else 'Manual review only. Automatic submission is off.'}} <a href="/settings#feeds">{{configured_feeds}} company feeds</a></span></div>
+<div class="metrics">
+{% for name,num,subtitle,symbol,tone,href in [
+('Jobs found',found,series[-1].found|string+' today','BriefcaseBusiness','blue','/applications'),
+('Applications',sent,series[-1].sent|string+' today','Send','green','/applications?status=applied'),
+('Your taps',tap_count,'Awaiting your review','MousePointerClick','orange','/taps'),
+('Duplicates blocked',duplicates,'Across all sources','ShieldCheck','violet','/duplicates')] %}
+<a class="card metric {{tone}}" href="{{href}}"><span class="metricicon">{{icon(symbol,20)}}</span><strong>{{name}}</strong><b>{{num}}</b><small>{{subtitle}}</small></a>
+{% endfor %}
+</div>
+<div class="overview">
+<section class="card chart">
+<div class="split"><h2>Job activity</h2><details class="dropdown"><summary>Last {{days}} days {{icon('ChevronDown',14)}}</summary><div><a href="/?days=7">Last 7 days</a><a href="/?days=14">Last 14 days</a></div></details></div>
+<div class="legend"><span>Jobs found</span><span>Applications</span></div>
+<svg class="plot" viewBox="0 0 520 184" preserveAspectRatio="none" role="img" aria-label="Daily jobs and applications">
+{% for n in range(5) %}<text x="0" y="{{13+36*n}}">{{ceiling-(ceiling*n//4)}}</text><path d="M26 {{9+36*n}} H519" class="line"/>{% endfor %}
+{% set step=490/days %}
+{% for s in series %}
+{% set x=28+step*(loop.index0+0.5) %}{% set w=step*0.25 %}
+<g class="bars"><title>{{s.label}} · {{s.found}} found, {{s.sent}} applications</title>
+<rect x="{{x-step/2}}" y="4" width="{{step}}" height="150" fill="transparent"/>
+{% for num in [s.found,s.sent] %}
+{% set h=num/ceiling*144 %}{% set left=x-w-1.8 if loop.first else x+1.8 %}
+<rect x="{{left}}" y="{{153-h}}" width="{{w}}" height="{{h}}" rx="{{ [4,h/2]|min }}" fill="{{'#6165ed' if loop.first else '#5bc9b0'}}"/>
+{% endfor %}
+<text x="{{x}}" y="178" text-anchor="middle">{{s.day if days==7 else s.label[-2:]}}</text></g>
+{% endfor %}</svg>
+</section>
+<section class="card queue">
+<div class="split"><h2>Your taps <span class="counter">{{tap_count}}</span></h2><a class="more" href="/taps">View all {{icon('ArrowRight',15)}}</a></div>
+{% for job in pending %}<a class="tap" href="/jobs/{{job.id}}">{{mark(job.company)}}<span><strong>{{job.title}}</strong><small>{{job.company}} <span class="dot">·</span> <span class="{{job.status}}">{{'CAPTCHA' if 'captcha' in job.reason.lower() or 'captcha' in job.description.lower() else (job.source|source if job.status=='review' else labels[job.status])}}</span></small></span>{{icon('ChevronRight',17)}}</a>
+{% else %}<div class="empty">{{icon('CheckCheck',25)}}<p>You’re all caught up.</p></div>{% endfor %}
+</section></div>
+<section class="card results"><div class="split"><h2>Recent jobs</h2><a class="more" href="/applications">All applications {{icon('ArrowRight',15)}}</a></div>
+{{jobtable(rows,labels)}}</section>
+{% endblock %}
